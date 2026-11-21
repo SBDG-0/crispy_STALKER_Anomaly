@@ -1,22 +1,31 @@
 -- Extend the installed launcher without replacing its script or layout.
 local installed = false
+local DEBOUNCE_MS = 300
+local SETTINGS_SECTION = "crispy_item_spawner_search"
+local MODE_SETTING = "confirm_with_enter"
 
 local function normalize(value)
     return string.lower(value or ""):gsub("^%s+", ""):gsub("%s+$", "")
 end
 
-local function matches(text, query)
-    for word in query:gmatch("%S+") do
+local function matches(text, words)
+    for _, word in ipairs(words) do
         if not string.find(text, word, 1, true) then return false end
     end
     return true
 end
 
 local function refresh(self)
+    -- Restore only focus that belonged to this field before rebuilding.
+    local keep_focus = self.crispy_search_active
     local launcher = ui_debug_launcher
     local query = normalize(self.crispy_search:GetText())
     self.crispy_query = query
-    local rows, seen = {}, {}
+    self.crispy_pending = nil
+    self.crispy_due = nil
+
+    local sections, seen, words = {}, {}, {}
+    for word in query:gmatch("%S+") do words[#words + 1] = word end
     -- A nonempty query searches every existing spawner category.
     for index, category in ipairs(launcher.itm_to_spawn_table) do
         if query ~= "" or index == self.index then
@@ -24,76 +33,227 @@ local function refresh(self)
                 local sec = item.sec
                 if not seen[sec] and ini_sys:section_exist(sec) then
                     seen[sec] = true
-                    local key = ini_sys:r_string_ex(sec, "inv_name") or sec
-                    local name = game.translate_string(key) or key
-                    if matches(normalize(sec .. " " .. name), query) then
-                        rows[#rows + 1] = {sec = sec, name = name}
+                    if query == "" then
+                        sections[#sections + 1] = sec
+                    else
+                        local key = ini_sys:r_string_ex(sec, "inv_name") or sec
+                        local name = game.translate_string(key) or key
+                        if matches(normalize(sec .. " " .. name), words) then
+                            sections[#sections + 1] = sec
+                        end
                     end
                 end
             end
         end
     end
-    table.sort(rows, function(a, b) return a.sec < b.sec end)
+
+    table.sort(sections)
     self.list:RemoveAll()
-    local sections = {}
-    for _, row in ipairs(rows) do
-        local entry = launcher.list_element(row.sec, self.list:GetWidth(), 22, 5, row.sec, nil)
+
+    local width = self.list:GetWidth()
+    local color = GetARGB(255, 150, 150, 250)
+    for _, sec in ipairs(sections) do
+        local entry = launcher.list_element(sec, width, 22, 5, sec, nil)
         self.list:AddExistingItem(entry)
-        entry:SetTextColor(GetARGB(255, 150, 150, 250))
-        sections[#sections + 1] = row.sec
+        entry:SetTextColor(color)
     end
+
     self.d2_CC:Reinit(sections)
     for _, cell in pairs(self.d2_CC.cell) do
         if cell:IsShown() then cell.flags.note_str = cell.section end
     end
     self.crispy_count:SetText(tostring(#sections) .. " results")
+    if keep_focus then self.crispy_restore_focus = true end
+end
+
+local function capture_search(self)
+    -- SetKeyboardCapture can send capture-lost even to the same edit box.
+    -- Ignore that synthetic commit while deliberately restoring its capture.
+    self.crispy_capturing = true
+    self.crispy_search:CaptureFocus(true)
+    self.crispy_capturing = nil
+end
+
+local function confirm_search(self)
+    self.crispy_search_active = true
+    -- Enter only confirms searches; the checkbox controls the mode.
+    refresh(self)
+
+    -- press_commit has already released native capture before its callback.
+    -- Restore immediately for input arriving before the next frame, then once
+    -- after Update to cover any result-grid work still pending.
+    capture_search(self)
 end
 
 function on_game_start()
     if installed then return end
+
     local cls = ui_debug_launcher.UIDebug_ItemSpawn
     local controls, update, init_items, keyboard = cls.InitControls, cls.Update, cls.InitItems, cls.OnKeyboard
+
     cls.InitControls = function(self, ...)
         controls(self, ...)
+
         local xml = CScriptXmlInit()
         xml:ParseFile("crispy_debug_item_search.xml")
+
         self.crispy_search_label = xml:InitStatic("label", self)
         self.crispy_search = xml:InitEditBox("search", self)
         self.crispy_count_background = xml:InitStatic("count_background", self)
         self.crispy_count = xml:InitTextWnd("count", self)
+        self.crispy_mode_checkbox = xml:InitCheck("mode_checkbox", self)
+        self.crispy_mode = xml:InitTextWnd("mode", self)
+        self:Register(self.crispy_mode_checkbox, "crispy_mode_checkbox")
+        self:AddCallback("crispy_mode_checkbox", ui_events.BUTTON_CLICKED, function()
+            self.crispy_enter_mode = self.crispy_mode_checkbox:GetCheck()
+            axr_main.config:w_value(SETTINGS_SECTION, MODE_SETTING, self.crispy_enter_mode)
+            axr_main.config:save()
+            self.crispy_pending = nil
+            self.crispy_due = nil
+            self.crispy_restore_focus = nil
+            self.crispy_search_active = false
+        end, self)
+
+        self.crispy_search_active = false
+        self.crispy_restore_focus = nil
+        self.crispy_enter_down = {}
+        self:Register(self.crispy_search, "crispy_search")
+        -- Native Enter commits must confirm search, not cancel restoration.
+        local function release_search()
+            self.crispy_search_active = false
+            self.crispy_restore_focus = nil
+        end
+        local function commit_search()
+            if self.crispy_capturing then return end
+            local dik = self.crispy_enter_event
+            if dik then
+                self.crispy_enter_down[dik] = true
+                confirm_search(self)
+            else
+                release_search()
+            end
+        end
+        self:AddCallback("crispy_search", ui_events.EDIT_TEXT_COMMIT, commit_search, self)
+        self:AddCallback("crispy_search", ui_events.EDIT_TEXT_CANCEL, release_search, self)
+
         self.crispy_query = ""
+        self.crispy_enter_mode = axr_main.config:r_value(SETTINGS_SECTION, MODE_SETTING, 1, false)
+
         self.crispy_count:SetText("Choose a category or search")
+        self.crispy_mode_checkbox:SetCheck(self.crispy_enter_mode)
+        self.crispy_mode:SetText("Confirm search with Enter")
     end
+
     cls.InitItems = function(self, index)
         if not self.crispy_search then return init_items(self, index) end
+        -- Category selection is an intentional move away from search.
+        self.crispy_search_active = false
+        self.crispy_restore_focus = nil
         self.index = index
         refresh(self)
     end
+
     cls.Update = function(self, ...)
+        -- Native mouse handling may consume clicks before OnKeyboard runs.
+        -- Sample held buttons as well; outside clicks always cancel a restore.
+        if self.crispy_search and self:IsShown() then
+            local left = key_state(DIK_keys.MOUSE_1)
+            local right = key_state(DIK_keys.MOUSE_2)
+            if left or right then
+                local over = self.crispy_search:IsCursorOverWindow()
+                if left or not over then self.crispy_search_active = over end
+                self.crispy_restore_focus = nil
+            end
+        end
         local result = update(self, ...)
+
         if self.crispy_search then
             local query = normalize(self.crispy_search:GetText())
-            if query ~= self.crispy_query then
-                -- Debounce typing to avoid rebuilding thousands of cells per keystroke.
+
+            -- Empty searches always restore the selected category.
+            if query == "" and self.crispy_query ~= "" then
+                refresh(self)
+
+            -- Debounce only applies to the default search mode.
+            elseif not self.crispy_enter_mode and query ~= self.crispy_query then
                 if query ~= self.crispy_pending then
                     self.crispy_pending = query
-                    self.crispy_due = time_global() + 250
+                    self.crispy_due = time_global() + DEBOUNCE_MS
                 elseif time_global() >= self.crispy_due then
                     refresh(self)
-                    self.crispy_pending = nil
                 end
             else
                 self.crispy_pending = nil
+                self.crispy_due = nil
+            end
+
+            -- One shot, after the original update and any list/grid rebuild.
+            if self.crispy_restore_focus then
+                self.crispy_restore_focus = nil
+                if self.crispy_search_active and self:IsShown() then
+                    capture_search(self)
+                end
             end
         end
+
         return result
     end
+
     cls.OnKeyboard = function(self, dik, action)
-        -- Vanilla Home spawns the entire category, even when hidden by search.
-        if self.crispy_search and normalize(self.crispy_search:GetText()) ~= "" and dik == DIK_keys.DIK_HOME then
-            return CUIScriptWnd.OnKeyboard(self, dik, action)
+        if self.crispy_search then
+            local is_enter = dik == DIK_keys.DIK_RETURN
+                or dik == DIK_keys.DIK_NUMPADENTER
+
+            local pressed = action == ui_events.WINDOW_KEY_PRESSED
+            if pressed and (dik == DIK_keys.MOUSE_1 or dik == DIK_keys.MOUSE_2) then
+                if dik == DIK_keys.MOUSE_1 then
+                    self.crispy_search_active = self.crispy_search:IsCursorOverWindow()
+                elseif not self.crispy_search:IsCursorOverWindow() then
+                    self.crispy_search_active = false
+                end
+                self.crispy_restore_focus = nil
+            end
+
+            -- Suppress repeated Enter events; no mode-switch shortcut.
+            if is_enter and action == ui_events.WINDOW_KEY_RELEASED then
+                local handled = self.crispy_enter_down[dik]
+                self.crispy_enter_down[dik] = nil
+                if handled then return true end
+            end
+            if is_enter and self.crispy_enter_down[dik] then return true end
+
+            if is_enter and pressed then
+                -- Only the focused edit receives Enter. Its commit callback
+                -- confirms the search, even if its mouse click was consumed.
+                self.crispy_enter_event = dik
+                local result = keyboard(self, dik, action)
+                self.crispy_enter_event = nil
+                if self.crispy_enter_down[dik] then return true end
+                return result
+            end
+
+            if pressed and dik == DIK_keys.DIK_ESCAPE then
+                self.crispy_restore_focus = nil
+            end
+
+            -- Vanilla Home spawns the entire category,
+            -- even when hidden by search.
+            if dik == DIK_keys.DIK_HOME
+                and normalize(self.crispy_search:GetText()) ~= "" then
+                return CUIScriptWnd.OnKeyboard(self, dik, action)
+            end
         end
+
         return keyboard(self, dik, action)
     end
+
+    local close = cls.Close
+    cls.Close = function(self, ...)
+        self.crispy_search_active = false
+        self.crispy_restore_focus = nil
+        self.crispy_enter_down = {}
+        return close(self, ...)
+    end
+
     installed = true
 end

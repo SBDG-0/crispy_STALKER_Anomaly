@@ -12,7 +12,13 @@
     <count_background x="420" y="6" width="564" height="28" stretch="1">
         <texture r="0" g="0" b="0" a="150">ui_icons_PDA_tooltips</texture>
     </count_background>
-    <count x="426" y="6" width="552" height="28">
+    <count x="426" y="6" width="298" height="28">
         <text font="letterica16" r="200" g="230" b="200" vert_align="c" align="l"/>
     </count>
+    <mode_checkbox x="40" y="8" width="24" height="24">
+        <texture>ui_inGame2_checkbox</texture>
+    </mode_checkbox>
+    <mode x="60" y="6" width="224" height="28">
+        <text font="letterica16" r="230" g="210" b="150" vert_align="c" align="l">Confirm search with Enter</text>
+    </mode>
 </w>
