@@ -19,6 +19,6 @@
         <texture>ui_inGame2_checkbox</texture>
     </mode_checkbox>
     <mode x="60" y="6" width="224" height="28">
-        <text font="letterica16" r="230" g="210" b="150" vert_align="c" align="l">Confirm search with Enter</text>
+        <text font="letterica16" r="230" g="210" b="150" vert_align="c" align="l">Enter to</text>
     </mode>
 </w>

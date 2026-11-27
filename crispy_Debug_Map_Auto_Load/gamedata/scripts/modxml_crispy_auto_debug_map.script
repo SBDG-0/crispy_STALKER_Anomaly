@@ -1,0 +1,75 @@
+-- Crispy Auto Debug Map
+-- Requires Anomaly 1.5.3 + Demonized Exes, launched with -dbg.
+-- DXML discovers ONLY modxml_*.script and calls on_xml_read at startup.
+-- No XML edits or script.ltx replacement are needed.
+
+local launched = false
+local registered = false
+local hooked = false
+local pending_menu = nil
+local frames = 0
+
+local function start_debug_map(menu)
+    if launched then return end
+    -- Consume the attempt before starting: never loop on errors or returning to menu.
+    launched = true
+    pending_menu = nil
+    if not DEV_DEBUG or level.present() then
+        printf("[Crispy Auto Debug] Skipped: debug disabled or level already present")
+        return
+    end
+
+    local ok, err = pcall(function()
+        -- Exactly the settings written by Anomaly 1.5.3's main-menu F2 handler.
+        local config = axr_main.config
+        config:w_value("character_creation", "new_game_test", true)
+        config:w_value("character_creation", "new_game_difficulty", 1)
+        config:w_value("character_creation", "new_game_economy", 1)
+        config:w_value("character_creation", "new_game_faction", "stalker")
+        config:w_value("character_creation", "new_game_loadout", "device_pda_1")
+        config:save()
+        printf("[Crispy Auto Debug] Starting F2 test game")
+        menu:StartGame()
+        printf("[Crispy Auto Debug] StartGame returned; loading requested")
+    end)
+    if not ok then
+        printf("[Crispy Auto Debug] Launch failed (no retry): %s", tostring(err))
+    end
+end
+
+local function on_menu_init(menu)
+    if launched then return end
+    if not DEV_DEBUG or level.present() then
+        launched = true
+        printf("[Crispy Auto Debug] Skipped: requires cold-start main menu and -dbg")
+        return
+    end
+
+    pending_menu = menu
+    frames = 0
+    if hooked then return end
+    local cls = ui_main_menu.main_menu
+    local original_update = cls.Update
+    hooked = true
+    printf("[Crispy Auto Debug] Main menu initialized; waiting 3 updates")
+
+    -- Chain the existing method so other menu patches keep running.
+    cls.Update = function(self, ...)
+        local result = original_update(self, ...)
+        if not launched and self == pending_menu then
+            frames = frames + 1
+            if frames >= 3 then
+                start_debug_map(self)
+            end
+        end
+        return result
+    end
+end
+
+-- This is DXML's startup entry point, not an XML-event handler.
+function on_xml_read()
+    if registered then return end
+    registered = true
+    printf("[Crispy Auto Debug] DXML startup registration")
+    RegisterScriptCallback("main_menu_on_init", on_menu_init)
+end

@@ -141,7 +141,7 @@ function on_game_start()
 
         self.crispy_count:SetText("Choose a category or search")
         self.crispy_mode_checkbox:SetCheck(self.crispy_enter_mode)
-        self.crispy_mode:SetText("Confirm search with Enter")
+        self.crispy_mode:SetText("Enter to")
     end
 
     cls.InitItems = function(self, index)
@@ -174,7 +174,7 @@ function on_game_start()
             if query == "" and self.crispy_query ~= "" then
                 refresh(self)
 
-            -- Debounce only applies to the default search mode.
+                -- Debounce only applies to the default search mode.
             elseif not self.crispy_enter_mode and query ~= self.crispy_query then
                 if query ~= self.crispy_pending then
                     self.crispy_pending = query
