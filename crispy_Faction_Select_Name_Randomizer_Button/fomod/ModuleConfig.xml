@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with XIMOD Architect 2.3.0 [https://www.nexusmods.com/site/mods/2141] -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+	<moduleName>crispy_Faction_Select_Name_Randomizer_Button</moduleName>
+	<moduleImage path="fomod\Sota_.png"/>
+	<installSteps order="Explicit">
+		<installStep name="Installation">
+			<optionalFileGroups>
+				<group name="Options" type="SelectAtMostOne">
+					<plugins order="Explicit">
+						<plugin name="Anomaly">
+							<description>This is for base Anomaly Layout for the Faction Select screen.
+If you installed SOTA without SVUI use this.</description>
+							<image path="fomod\Anomaly.png"/>
+							<files>
+								<folder source="crispy_Faction_Select_Name_Randomizer_Button_Anomaly" destination="" priority="0"/>
+							</files>
+							<typeDescriptor>
+								<type name="Optional"/>
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Enhanced_GUI">
+							<description>If you installed Enhanced GUI use this.</description>
+							<image path="fomod\EnhancedGUI.png"/>
+							<files>
+								<folder source="crispy_Faction_Select_Name_Randomizer_Button_Enhanced_GUI" destination="" priority="0"/>
+							</files>
+							<typeDescriptor>
+								<type name="Optional"/>
+							</typeDescriptor>
+						</plugin>
+						<plugin name="SVUI">
+							<description>If you installed SOTA + SVUI use this.</description>
+							<image path="fomod\Sota_SVUI.png"/>
+							<files>
+								<folder source="crispy_Faction_Select_Name_Randomizer_Button_SVUI" destination="" priority="0"/>
+							</files>
+							<typeDescriptor>
+								<type name="Optional"/>
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+			</optionalFileGroups>
+		</installStep>
+	</installSteps>
+</config>

@@ -28,6 +28,53 @@ class PackagingTests(unittest.TestCase):
         with zipfile.ZipFile(self.root / 'output' / 'crispy_test.zip') as archive:
             self.assertEqual(set(archive.namelist()), {'meta.ini', 'gamedata/scripts/test.script'})
 
+    def make_fomod(self):
+        (self.mod / 'fomod').mkdir()
+        (self.mod / 'fomod' / 'ModuleConfig.xml').write_text('<config/>')
+
+    def test_fomod_includes_full_tree_without_root_metadata_or_gamedata(self):
+        self.make_fomod()
+        self.meta.unlink()
+        (self.mod / 'gamedata' / 'scripts' / 'test.script').unlink()
+        (self.mod / 'gamedata' / 'scripts').rmdir()
+        (self.mod / 'gamedata').rmdir()
+        option = self.mod / 'Option A' / 'gamedata' / 'scripts'
+        option.mkdir(parents=True)
+        (option / 'test.script').write_text('variant')
+        (self.mod / 'DEVELOPMENT.md').write_text('notes')
+        (self.mod / '.hidden').write_text('included')
+        (self.mod / 'empty').mkdir()
+        packager.build(self.root, self.root / 'output')
+        with zipfile.ZipFile(self.root / 'output' / 'crispy_test.zip') as archive:
+            self.assertEqual(set(archive.namelist()), {
+                'README.md', 'DEVELOPMENT.md', '.hidden', 'empty/',
+                'fomod/', 'fomod/ModuleConfig.xml',
+                'Option A/', 'Option A/gamedata/', 'Option A/gamedata/scripts/',
+                'Option A/gamedata/scripts/test.script'})
+            self.assertEqual(archive.read('Option A/gamedata/scripts/test.script'), b'variant')
+            self.assertIsNone(archive.testzip())
+
+    def test_fomod_keeps_root_and_nested_metadata_and_readmes(self):
+        self.make_fomod()
+        (self.mod / 'gamedata' / 'ReadMe.MD').write_text('included')
+        payload = {p.relative_to(self.mod).as_posix() for p in packager.validate(self.mod)}
+        self.assertTrue({'README.md', 'meta.ini', 'gamedata/ReadMe.MD'} <= payload)
+
+    def test_invalid_fomod_xml_rejected(self):
+        self.make_fomod()
+        (self.mod / 'fomod' / 'ModuleConfig.xml').write_text('<config>')
+        with self.assertRaises(packager.ET.ParseError):
+            packager.validate(self.mod)
+
+    def test_missing_fomod_config_rejected(self):
+        (self.mod / 'fomod').mkdir()
+        with self.assertRaises(FileNotFoundError):
+            packager.validate(self.mod)
+
+    def test_file_named_fomod_does_not_enable_full_tree_packaging(self):
+        (self.mod / 'fomod').write_text('not a directory')
+        self.assertNotIn(self.mod / 'README.md', packager.validate(self.mod))
+
     def test_wrong_archive_name_rejected(self):
         self.meta.write_text(self.meta.read_text().replace('crispy_test.zip', 'old.zip'))
         with self.assertRaises(ValueError):

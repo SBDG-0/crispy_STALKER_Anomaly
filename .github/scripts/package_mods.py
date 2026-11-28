@@ -4,11 +4,22 @@ import configparser
 from pathlib import Path
 import re
 import zipfile
+import xml.etree.ElementTree as ET
 
 REPOSITORY_URL = "https://github.com/SBDG-0/crispy_stalker_anomaly"
 
 
 def validate(mod):
+    if (mod / "fomod").is_dir():
+        # FOMOD packages own their layout and may have no root metadata/gamedata.
+        config = mod / "fomod" / "ModuleConfig.xml"
+        ET.parse(config)
+        payload = sorted(mod.rglob("*"))
+        for path in payload:
+            if path.is_symlink() or path.is_junction():
+                raise ValueError(f"{mod.name}: links are not supported: {path}")
+        return payload
+
     metadata = configparser.ConfigParser(interpolation=None)
     with (mod / "meta.ini").open(encoding="utf-8-sig") as source:
         metadata.read_file(source)
@@ -51,6 +62,11 @@ def description(mod):
     return "No description provided."
 
 
+def archive_name(path, mod):
+    name = path.relative_to(mod).as_posix()
+    return name + "/" if path.is_dir() else name
+
+
 def build(root, output):
     mods = sorted(path for path in root.glob("crispy_*") if path.is_dir())
     if not mods:
@@ -63,13 +79,13 @@ def build(root, output):
         archive_path = output / f"{mod.name}.zip"
         with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in payload:
-                archive.write(path, path.relative_to(mod).as_posix())
+                archive.write(path, archive_name(path, mod))
         with zipfile.ZipFile(archive_path) as archive:
-            expected = {path.relative_to(mod).as_posix() for path in payload}
+            expected = {archive_name(path, mod) for path in payload}
             if set(archive.namelist()) != expected or archive.testzip() is not None:
                 raise ValueError(f"Archive verification failed: {archive_path}")
         notes.append(f"- **{mod.name}.zip**: {description(mod)}")
-        print(f"Verified {archive_path.name}: {len(payload)} files")
+        print(f"Verified {archive_path.name}: {len(payload)} entries")
     (output / "release_notes.md").write_text("\n".join(notes) + "\n", encoding="utf-8")
     print(f"Built and verified {len(mods)} archives")
 

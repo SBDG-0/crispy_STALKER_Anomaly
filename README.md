@@ -14,7 +14,7 @@ Use [STALKER-Anomaly-modded-exes](https://github.com/themrdemonized/xray-monolit
 2. Install it as a separate mod in Mod Organizer 2 (MO2).
 3. Enable it and follow the requirements and conflict-priority instructions in its README.
 
-More detailed instructions and information can be found in each mod’s README in this repository. <br> Download ZIPs contain only `gamedata/` and `meta.ini`; README files are excluded.
+More detailed instructions and information can be found in each mod’s README in this repository. <br> Standard mod ZIPs contain only `gamedata/` and `meta.ini`; FOMOD ZIPs include the mod’s complete folder contents so you can choose options during installation.
 
 ## Mods
 
@@ -38,7 +38,7 @@ Combines automatic sprint lowering, adjustable weapon poses, and configurable wh
 
 ### [Faction Select Name Randomizer Button](crispy_Faction_Select_Name_Randomizer_Button/README.md)
 
-**Version:** `1.0.0.0`
+**Version:** `1.1.0.0`
 
 Adds a separate random-name button below the character name field.
 
@@ -150,6 +150,12 @@ Replaces Anomaly's vanilla options-menu script with adjusted slider limits and f
 <img src="https://github.com/user-attachments/assets/77e04ddd-3f28-43ff-afeb-c9d6262b78c0" alt="Options menu audio controls" width="900" />
 
 <img src="https://github.com/user-attachments/assets/c8af0676-b16d-4d45-865a-49d409bd4022" alt="Options menu sensitivity controls" width="900" /> -->
+
+### [Debug Map Auto Load](crispy_Debug_Map_Auto_Load/README.md)
+
+**Version:** `1.0.0.0`
+
+Automatically starts the debug test game when launched with `-dbg` for quicker testing.
 
 ## Third-party content
 

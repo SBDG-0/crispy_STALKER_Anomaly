@@ -1,0 +1,90 @@
+local FACTION_XML = {
+    [ [[ui\ui_mm_faction_select.xml]] ] = true,
+    [ [[ui\ui_mm_faction_select_16.xml]] ] = true,
+    [ [[ui\ui_mm_faction_select_21.xml]] ] = true,
+}
+
+local BUTTON = "btn_cripsy_randomize_name"
+local BUTTON_PATH = "main_dialog:" .. BUTTON
+local controls_hook_installed = false
+
+local function add_name_button(file_name, xml)
+    if not FACTION_XML[file_name] then return end
+
+    local dialog = xml:query("main_dialog")[1]
+    local input = xml:query("main_dialog > input_name")[1]
+    local random = xml:query("main_dialog > btn_random")[1]
+    if not (dialog and input and random) then return end
+    if xml:query("main_dialog > " .. BUTTON)[1] then return end
+
+    local anchor = xml:getElementAttr(input)
+    local style = xml:getElementAttr(random)
+    local x, y = tonumber(anchor.x), tonumber(anchor.y)
+    local field_width, height = tonumber(anchor.width), tonumber(anchor.height)
+    local button_width, button_height = tonumber(style.width), tonumber(style.height)
+    if not (x and y and field_width and height and button_width and button_height) then return end
+    if field_width <= 0 or height <= 0 or button_width <= 0 or button_height <= 0 then return end
+
+    -- Fit below the name and above Enhanced GUI's divider without moving its controls.
+    local button_x = x + field_width - button_width - button_width * 0.15
+    local button_y = y + height + 2
+    button_height = math.min(button_height, height + 7)
+    if button_x < 0 then return end
+
+    local button_xml = ([=[
+        <%s x="%g" y="%g" width="%g" height="%g" stretch="1">
+            <text r="150" g="150" b="150" font="letterica18" align="c" vert_align="c">st_mm_btn_new_game_rand</text>
+            <texture>ui_button_ordinary</texture>
+            <text_color>
+                <e r="200" g="200" b="200" />
+                <t color="ui_white" />
+                <d color="ui_black" />
+                <h r="255" g="255" b="255" />
+            </text_color>
+        </%s>
+    ]=]):format(BUTTON, button_x, button_y,
+        button_width, button_height, BUTTON)
+
+    xml:insertFromXMLString(button_xml, dialog)
+end
+
+local function randomize_name(dialog)
+    if not dialog.access then return end
+
+    -- Match the name step of UINewGame:OnRandomize using the current faction.
+    local faction = dialog.selected_faction
+    local subset
+    if faction == "army" or faction == "dolg" or faction == "isg" then
+        subset = random_choice("private", "sergeant", "senior_sergeant", "lieutenant", "captain")
+    else
+        subset = random_choice("stalker", "bandit", "science")
+    end
+
+    local section = "stalker_names_" .. subset
+    local name_count = ini_sys:r_float_ex(section, "name_cnt")
+    local last_name_count = ini_sys:r_float_ex(section, "last_name_cnt")
+    local first_name = game.translate_string(strformat("name_%s_%s", subset, math.random(0, name_count - 1)))
+    local last_name = game.translate_string(strformat("lname_%s_%s", subset, math.random(0, last_name_count - 1)))
+    dialog.character_name:SetText(first_name .. " " .. last_name)
+end
+
+local function install_controls_hook()
+    if controls_hook_installed then return end
+
+    local class = ui_mm_faction_select.UINewGame
+    local original_callbacks = class.Main_CallBacks
+    class.Main_CallBacks = function(self, ...)
+        original_callbacks(self, ...)
+        if not self.xml:NodeExist(BUTTON_PATH, 0) then return end
+
+        local button = self.xml:Init3tButton(BUTTON_PATH, self.dialog)
+        self:Register(button, BUTTON)
+        self:AddCallback(BUTTON, ui_events.BUTTON_CLICKED, randomize_name, self)
+    end
+    controls_hook_installed = true
+end
+
+function on_xml_read()
+    RegisterScriptCallback("on_xml_read", add_name_button)
+    RegisterScriptCallback("main_menu_on_init", install_controls_hook)
+end

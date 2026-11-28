@@ -1,72 +1,70 @@
-
 # Faction Select Name Randomizer Button
 
-**Version:** `1.0.0.0`
+**Version:** `1.1.0.0`
 
 ## Description
 
-Adds a separate random-name button on the money row below the character name field on the new-game faction selection screen. It changes only the name, keeping the selected faction and other starting choices.
+Adds a separate Randomize button to change your character’s name without changing the faction or other starting choices, with installer options for three UI layouts.
 
 ## Preview
 
 <img width="900" alt="_crispy_randomize_names_van" src="https://github.com/user-attachments/assets/ac5bf503-09d0-4eb6-8cc3-5e67045e5673" />
 
-## Features
+The preview shows the Anomaly option.
 
-- Uses the current faction and Anomaly's translated first/last-name pools.
-- Army, Duty and UNISG use military rank name pools; other factions use stalker, bandit and science pools.
-- Keeps the name field at its original width and leaves the description area unchanged.
-- Aligns the money label and amount with the name row, reserving space on the right for the button.
-- Uses the vanilla compact button height, `letterica16` font, texture and translated Randomize label.
-- Reads the active layout dynamically for the standard, `_16` and `_21` faction-selection XML filenames.
-- Requires no MCM menu or settings.
+## Requirements
 
-## Requirements and compatibility
-
-- [Modded Exes](https://github.com/themrdemonized/xray-monolith)
-
-Targets **Anomaly 1.5.3** with Modded Exes. No original XML file is replaced: the script inserts the button and adjusts the money row at runtime. UI mods can supply their own layouts, but must retain the controls used by this script. The two supplied vanilla reference sets contain standard and `_16` layouts, with no separate `_21` file.
-
-### Layout and scaling
-
-The button sits to the right of the money amount, below the name. Its right edge aligns with the name field's right edge. The money label moves left to align with the name label; the amount starts immediately after the label's box and uses the remaining space before the button.
-
-- Width: **85%** of the active layout's main Randomize button width.
-- Height: the active layout's Faction button height, vertically centered on the money amount.
-- Gap before the button: **2%** of the main Randomize button width.
-- Text: `letterica16`, centered horizontally and vertically, using Anomaly's existing translated Randomize label.
-- Texture: vanilla `ui_inGame2_button`, stretched to the button dimensions.
-
-The name field and description viewport keep their original dimensions. The script skips insertion if required controls or numeric attributes are missing, the button already exists, or the calculated money/button dimensions are not positive.
-
-<img width="900" alt="_crispy_randomize_names" src="https://github.com/user-attachments/assets/9ff5df37-1107-4332-96dd-8fc8e7f4f8e3" />
-
-### Compatibility and validation
-
-- Vanilla Anomaly 1.5.3 
-- SOTA UI 
-
-Very long names can still exceed the original name field. Larger money amounts, longer translations, custom fonts and other UI layouts can also need additional space; compatibility with every UI mod or language is not established.
-
-## Credits
-
-- Anomaly developers: original faction-selection menu, random-name logic, translations and name pools. <br>The script explicitly follows the name step of `UINewGame:OnRandomize`.
-- Modded Exes contributors: runtime XML editing and callbacks.
+- S.T.A.L.K.E.R. Anomaly 1.5.3.
+- [Modded Exes](https://github.com/themrdemonized/xray-monolith).
+- The corresponding UI addon when selecting Enhanced GUI or SOTA + SVUI.
 
 ## Installation
 
-Install this folder as a separate mod in Mod Organizer 2, with `gamedata` at the mod root, then enable it alongside its requirements. Disable the mod in MO2 to remove its files.
+1. Disable any older standalone copy of this name randomizer.
+2. Install the FOMOD archive through Mod Organizer 2.
+3. Select one option matching your faction-selection screen:
 
-After updating, restart the game and reopen the new-game faction-selection screen. Use the small Randomize button on the money row to change only the character name; the original main Randomize button keeps its normal behavior.
+| Installer option | Use with | Button location |
+| --- | --- | --- |
+| Anomaly | Vanilla Anomaly or SOTA without SVUI | On the money row below the name |
+| Enhanced_GUI | Enhanced Graphical User Interface | Below the name, shifted toward the right |
+| SVUI | SOTA with the SVUI layout | Beside the spawn-location dropdown, beneath the relations bullets |
 
-## Layout change notes
+4. Finish installation, enable the mod alongside its requirements, and restart the game.
 
-- Replaced the original inline button, which reduced the name field width, with a button on the money row.
-- Aligned the money label with the name label and kept the amount on one line.
-- Preserved the name field, description area, faction-specific name generation and callback behavior.
-- Widened the compact button and tightened the money-row spacing to address SOTA 16:9 label overflow.
-- Kept positioning automatic; no MCM settings were added.
-- Confirmed the current layout and sizing working in-game with vanilla and SOTA UI.
+Choose exactly one option. To change layouts later, reinstall the archive and select the matching option. For manual installation, copy only the chosen option’s `gamedata` folder into a separate MO2 mod.
+
+## Usage and compatibility
+
+Open the new-game faction-selection screen and click the added Randomize button to change only the name. The original main Randomize button keeps its normal behavior. No MCM configuration is needed.
+
+The Anomaly option supports the vanilla and ordinary SOTA layouts. The latest Enhanced GUI and SVUI placement adjustments still need final in-game confirmation. Very long names or other fonts and UI layouts may not fit as expected.
+
+Disable this mod in MO2 to uninstall it.
+
+## Changelog
+
+### 1.1.0.0
+
+- Added Enhanced GUI and SOTA + SVUI options with matching button placement and appearance.
+- Grouped all three versions under one FOMOD installer with shared documentation.
+
+### 1.0.0.0
+
+- Added separate name randomization while preserving the selected faction and other starting choices.
+- Improved the Anomaly/SOTA layout without reducing the name field.
+
+## Credits
+
+- Anomaly developers: faction-selection menu, translated names and original random-name behavior.
+- Modded Exes contributors: runtime UI editing support.
+- SOTA/SVUI and Enhanced Graphical User Interface authors: their respective layouts and button appearance.
+
+## More screenshots
+
+The image below shows the base mod with SOTA, without the SVUI layout.
+
+<img width="900" alt="_crispy_randomize_names" src="https://github.com/user-attachments/assets/9ff5df37-1107-4332-96dd-8fc8e7f4f8e3" />
 
 ---
 
