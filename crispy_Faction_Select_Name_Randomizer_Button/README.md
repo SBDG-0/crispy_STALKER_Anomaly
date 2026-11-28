@@ -38,9 +38,8 @@ Choose exactly one option. To change layouts later, reinstall the archive and se
 
 Open the new-game faction-selection screen and click the added Randomize button to change only the name. The original main Randomize button keeps its normal behavior. No MCM configuration is needed.
 
-The Anomaly option supports the vanilla and ordinary SOTA layouts. The latest Enhanced GUI and SVUI placement adjustments still need final in-game confirmation. Very long names or other fonts and UI layouts may not fit as expected.
+The Anomaly option supports the vanilla and ordinary SOTA layouts. Very long names or other fonts and UI layouts may not fit as expected.
 
-Disable this mod in MO2 to uninstall it.
 
 ## Changelog
 
