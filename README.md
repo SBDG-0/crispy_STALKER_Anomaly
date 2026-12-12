@@ -1,5 +1,7 @@
 # Crispy S.T.A.L.K.E.R. Anomaly
 
+[![Crispy STALKER Anomaly releases)](https://img.shields.io/github/downloads/SBDG-0/crispy_stalker_anomaly/total)](https://github.com/SBDG-0/crispy_stalker_anomaly/releases)
+
 ## Description
 
 Fixes, patches, and small mods for [S.T.A.L.K.E.R. Anomaly](https://www.moddb.com/mods/stalker-anomaly).

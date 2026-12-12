@@ -6,7 +6,7 @@
 	<installSteps order="Explicit">
 		<installStep name="Installation">
 			<optionalFileGroups>
-				<group name="Options" type="SelectAtMostOne">
+				<group name="Options" type="SelectExactlyOne">
 					<plugins order="Explicit">
 						<plugin name="Anomaly">
 							<description>This is for base Anomaly Layout for the Faction Select screen.

@@ -22,6 +22,7 @@ __pycache__/
 *.bak
 .DS_Store
 Thumbs.db
+**/fomod/backups/
 
 # BEGIN local Codex files
 # Keep assistant guidance/configuration and local working backups off Git.
