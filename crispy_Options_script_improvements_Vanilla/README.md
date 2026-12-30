@@ -48,4 +48,4 @@ Install this folder as a separate mod in Mod Organizer 2, with `gamedata` at the
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

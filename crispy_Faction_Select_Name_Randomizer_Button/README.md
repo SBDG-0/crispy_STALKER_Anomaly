@@ -69,4 +69,4 @@ The image below shows the base mod with SOTA, without the SVUI layout.
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

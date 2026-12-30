@@ -25,4 +25,4 @@ Enable it after the required addons and let it win conflicts for `gamedata/confi
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

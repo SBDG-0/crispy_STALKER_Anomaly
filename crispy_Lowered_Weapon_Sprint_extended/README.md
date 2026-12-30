@@ -90,4 +90,4 @@ Aiming, firing, reloads, crouching/sliding, and active Cover Tilt take priority 
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

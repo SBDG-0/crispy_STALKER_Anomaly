@@ -22,4 +22,4 @@ Enable it in Mod Organizer 2 and let it win conflicts for `gamedata/textures/ui/
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

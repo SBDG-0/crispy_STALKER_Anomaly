@@ -110,4 +110,4 @@ Mods replacing the same spawner methods after startup may conflict. Existing spa
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

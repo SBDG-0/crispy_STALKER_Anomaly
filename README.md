@@ -173,4 +173,4 @@ This software is provided “as is”, without warranty of any kind. You may use
 
 ---
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog

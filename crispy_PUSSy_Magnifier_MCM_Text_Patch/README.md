@@ -34,4 +34,4 @@ This software is provided “as is”, without warranty of any kind. You may use
 
 [Back to main page](../README.md)
 
-made with ❤️ by SavageBulldogOG
+made with ❤️ by SavageBulldog
