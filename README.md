@@ -167,7 +167,7 @@ The reuse statement below applies to the author's contributions and does not ove
 
 ## Reuse
 
-This software is provided “as is”, without warranty of any kind. You may use, modify, and distribute it, provided you credit SavageBulldogOG and include a link to this repository.
+This software is provided “as is”, without warranty of any kind. You may use, modify, and distribute it, provided you credit SavageBulldog and include a link to this repository.
 
 [crispy_stalker_anomaly](https://github.com/SBDG-0/crispy_stalker_anomaly)
 
